@@ -9,11 +9,9 @@ metadata:
     alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
 spec:
   ingressClassName: alb
-
   rules:
     - http:
         paths:
-
           - path: /api
             pathType: Prefix
             backend:
@@ -21,7 +19,6 @@ spec:
                 name: bloom-back-svc
                 port:
                   number: 4000
-
           - path: /health
             pathType: Prefix
             backend:
@@ -29,7 +26,6 @@ spec:
                 name: bloom-back-svc
                 port:
                   number: 4000
-
           - path: /
             pathType: Prefix
             backend:
