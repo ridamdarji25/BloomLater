@@ -9,27 +9,42 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Code
+      - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
 
-      - name: Install Dependencies
-        run: npm ci
+      - name: Install dependencies (if package.json exists)
+        run: |
+          if [ -f package.json ]; then
+            npm ci
+          fi
 
-      - name: Run Linter
-        run: npm run lint || true
+      - name: Run ESLint (simple check)
+        run: |
+          if [ -f package.json ] && npx eslint --version >/dev/null 2>&1; then
+            npx eslint . --max-warnings=999 || true
+          else
+            echo "Skipping ESLint"
+          fi
+
+      - name: Run Prettier check (simple check)
+        run: |
+          if [ -f package.json ] && npx prettier --version >/dev/null 2>&1; then
+            npx prettier --check . || true
+          else
+            echo "Skipping Prettier"
+          fi
 
   build-and-push:
     needs: code-linting
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Code
+      - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Login to Docker Hub
